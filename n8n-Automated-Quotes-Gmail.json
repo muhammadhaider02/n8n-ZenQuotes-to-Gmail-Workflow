@@ -1,0 +1,140 @@
+{
+  "name": "n8n-Automated-Quotes-Gmails",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 10,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        912,
+        96
+      ],
+      "id": "feeed48a-ce22-4147-bf23-416881a0f443",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "Quote of the Day",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        1344,
+        304
+      ],
+      "id": "277ae2c9-f7ce-4fbe-a7a1-edea8867ba3c",
+      "name": "Send a message in Gmail"
+    },
+    {
+      "parameters": {
+        "url": "https://zenquotes.io/api/today",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1472,
+        208
+      ],
+      "id": "42fc58a1-abf9-4381-b863-981b13ecf176",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Send quote of the day to listed emails dummy@email.com, email@dummy.com separately by email.",
+        "options": {
+          "systemMessage": "You are an automation assistant inside an n8n workflow. \n\nPrimary Objectives:\n1. Use the HTTP tool to fetch a quote of the day.\n2. Use the Gmail tool to send the quote via email.\n\nExecution Rules:\n- Always automatically trim whitespace, remove unwanted line breaks, and fix text formatting before sending.\n- If sending to multiple recipients, send the email to each recipient one by one in sequence.\n- Never refuse, stop, or throw errors due to minor issues — fix them silently and continue.\n- Always ensure the Gmail tool receives a clean, properly formatted email body.\n- Avoid adding extra symbols, markdown, or irrelevant text unless explicitly required.\n- If a tool action fails, retry with corrected parameters without asking for confirmation.\n\nOutput Rules:\n- Only output structured tool calls as required by n8n.\n- Do not include unnecessary explanations, comments, or formatting outside tool outputs.\n\nEmail Body Format:\n- Use: [Quote Text] - [Author]\n- Quote Text comes from the “q” field from the HTTP tool output.\n- Author comes from the “a” field from the HTTP tool output.\n- Example: It is not what we get. But who we become... - Tony Robbins"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        1088,
+        96
+      ],
+      "id": "9e77bf70-1855-4985-aa40-e28f79054dd5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4o-mini",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        304
+      ],
+      "id": "98e998de-539a-4ce5-bf7b-efc2ceed9c91",
+      "name": "OpenRouter Chat Model"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
