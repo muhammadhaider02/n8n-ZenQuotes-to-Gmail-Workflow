@@ -8,7 +8,7 @@ A simple n8n workflow that fetches the Quote of the Day from ZenQuotes and email
 - Formats and sends emails through a Gmail node
 - Includes an AI agent (OpenRouter model) to format message text cleanly
 - Exported without credentials or personal identifiers; inactive by default
-
+ 
 ### How to use
 1. Import the workflow
    - In n8n: Workflows → Import from File → choose `Automated-Quotes-Gmails.json`.
